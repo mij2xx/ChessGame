@@ -1,66 +1,55 @@
 package game;
 
 import board.Board;
-import utils.MoveParser;
-import board.Position;
-
 import java.util.Scanner;
 
-/**
- * Main game controller class.
- */
 public class Game {
-
     private Board board;
-    private String currentTurn;
+    private Scanner scanner;
+    private boolean isWhiteTurn;
 
     public Game() {
-
-        board = new Board();
-        currentTurn = "white";
-
+        this.board = new Board(); // already initializes board
+        this.scanner = new Scanner(System.in);
+        this.isWhiteTurn = true;
     }
 
-    /**
-     * Starts the chess game loop.
-     */
     public void start() {
-
-        board.initialize();
-
-        Scanner scanner = new Scanner(System.in);
 
         while (true) {
 
             board.display();
 
-            System.out.println(currentTurn + " move:");
+            System.out.println((isWhiteTurn ? "White" : "Black") + " move:");
             System.out.print("Enter move (ex: E2 E4): ");
 
-            String input = scanner.nextLine();
+            String input = scanner.nextLine().toUpperCase().trim();
 
-            // Validate simple move format
-            if (!input.matches("[A-H][1-8] [A-H][1-8]")) {
-
-                System.out.println("Invalid move format.");
-                continue;
-
-            }
+            if (input.equals("EXIT")) break;
 
             String[] parts = input.split(" ");
 
-            Position from = MoveParser.parsePosition(parts[0]);
-            Position to = MoveParser.parsePosition(parts[1]);
+            if (parts.length == 2 && parts[0].length() == 2 && parts[1].length() == 2) {
 
-            // Phase 1 does not implement full movement logic yet
-            System.out.println("Move from " + parts[0] + " to " + parts[1] + " accepted.");
+                int startCol = parts[0].charAt(0) - 'A';
+                int startRow = 8 - Character.getNumericValue(parts[0].charAt(1));
 
-            // Switch player turn
-            if (currentTurn.equals("white"))
-                currentTurn = "black";
-            else
-                currentTurn = "white";
+                int endCol = parts[1].charAt(0) - 'A';
+                int endRow = 8 - Character.getNumericValue(parts[1].charAt(1));
 
+                boolean moved = board.movePiece(startRow, startCol, endRow, endCol);
+
+                if (moved) {
+                    isWhiteTurn = !isWhiteTurn;
+                } else {
+                    System.out.println("Move failed. Try again.");
+                }
+
+            } else {
+                System.out.println("Invalid format! Use E2 E4");
+            }
         }
+
+        System.out.println("Game ended.");
     }
 }
