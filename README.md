@@ -23,3 +23,17 @@ This project is a GUI-based chess game built using Java Swing. It integrates bac
 ### Step 1: Open terminal in project folder
 
 ### Step 2: Compile all files
+
+### Step 3: Run the GUI
+
+## Requirements
+- Java JDK 8 or higher
+
+## Notes
+- This project was developed in phases:
+  - Phase 1: Console-based chess logic
+  - Phase 2: GUI development
+  - Phase 3: Integration of GUI and backend
+
+## Author
+Myles Johnson
