@@ -4,6 +4,7 @@ import javax.swing.*;
 import java.awt.*;
 import board.Board;
 import pieces.Piece;
+import pieces.King;
 
 public class ChessGUI extends JFrame {
 
@@ -13,11 +14,13 @@ public class ChessGUI extends JFrame {
     private int selectedRow = -1;
     private int selectedCol = -1;
 
+    private boolean isWhiteTurn = true; // ✅ TURN SYSTEM
+
     public ChessGUI() {
 
         board = new Board();
 
-        setTitle("Chess Game");
+        setTitle("Chess Game GUI");
         setSize(750, 750);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLayout(new GridLayout(8, 8));
@@ -52,33 +55,72 @@ public class ChessGUI extends JFrame {
 
     private void handleClick(int r, int c) {
 
-        Piece p = board.getPiece(r, c);
+        Piece clicked = board.getPiece(r, c);
 
+        // STEP 1: SELECT PIECE
         if (selectedRow == -1) {
-            if (p != null) {
-                selectedRow = r;
-                selectedCol = c;
+
+            if (clicked != null) {
+
+                if ((isWhiteTurn && clicked.getColor().equals("white")) ||
+                    (!isWhiteTurn && clicked.getColor().equals("black"))) {
+
+                    selectedRow = r;
+                    selectedCol = c;
+                }
             }
-        } else {
-
-            Piece target = board.getPiece(r, c);
-
-            // KING CAPTURE WIN
-            if (target != null &&
-                    (target.getSymbol().equals("♔") || target.getSymbol().equals("♚"))) {
-
-                JOptionPane.showMessageDialog(this,
-                        board.getPiece(selectedRow, selectedCol).getColor() + " wins!");
-                System.exit(0);
-            }
-
-            board.movePiece(selectedRow, selectedCol, r, c);
-
-            selectedRow = -1;
-            selectedCol = -1;
 
             updateBoard();
+            return;
         }
+
+        // STEP 2: CANCEL SAME TILE
+        if (selectedRow == r && selectedCol == c) {
+            selectedRow = -1;
+            selectedCol = -1;
+            updateBoard();
+            return;
+        }
+
+        Piece moving = board.getPiece(selectedRow, selectedCol);
+        Piece target = board.getPiece(r, c);
+
+        if (moving == null) {
+            selectedRow = -1;
+            selectedCol = -1;
+            updateBoard();
+            return;
+        }
+
+        // STEP 3: TRY MOVE
+        boolean moved = board.movePiece(selectedRow, selectedCol, r, c);
+
+        if (!moved) {
+            selectedRow = -1;
+            selectedCol = -1;
+            updateBoard();
+            return;
+        }
+
+        // STEP 4: CHECK WIN
+        if (target instanceof King) {
+
+            updateBoard();
+
+            JOptionPane.showMessageDialog(this,
+                    moving.getColor() + " wins! King captured.");
+
+            System.exit(0);
+        }
+
+        // STEP 5: SWITCH TURN
+        isWhiteTurn = !isWhiteTurn;
+
+        // STEP 6: RESET
+        selectedRow = -1;
+        selectedCol = -1;
+
+        updateBoard();
     }
 
     private void updateBoard() {
@@ -97,9 +139,11 @@ public class ChessGUI extends JFrame {
 
                 if (p != null) {
                     btn.setText(p.getSymbol());
-                    btn.setForeground(p.getColor().equals("white")
-                            ? Color.WHITE
-                            : Color.BLACK);
+                    btn.setForeground(
+                            p.getColor().equals("white")
+                                    ? Color.WHITE
+                                    : Color.BLACK
+                    );
                 } else {
                     btn.setText("");
                 }
